@@ -72,7 +72,6 @@ default-groups = "all"
 include = ["pyproject.toml", "conftest.py", "tests/**/*.py", "AIAgent/**/*.py", "*.ipynb", "tools/**/*.py", "docs/**/*.py"]
 # Third-party submodule trees (checked out locally for builds, absent in CI)
 extend-exclude = ["GameServers/", "maps/"]
-target-version = "py314"
 
 [tool.ruff.lint]
 select = ["F", "E", "W", "B"]
@@ -96,7 +95,6 @@ convention = "numpy"
 # sync with COMPONENT_DIRS.
 
 [tool.ty.environment]
-python-version = "3.14"
 extra-paths = [
   "AIAgent",
   "tools/compstrat",
@@ -126,7 +124,6 @@ include = [
   "docs/_ext/navmap.py",
 ]
 exclude = ["GameServers", "maps"]
-pythonVersion = "3.14"
 extraPaths = [
   "AIAgent",
   "tools/compstrat",
