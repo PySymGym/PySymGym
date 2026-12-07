@@ -2,7 +2,6 @@ name: Test runstrat tool
 
 on:
   push:
-    branches: [main]
     paths:
       - 'tools/runstrat/**'
   pull_request:
@@ -10,8 +9,8 @@ on:
       - 'tools/runstrat/**'
 
 concurrency:
-  group: runstrat_tool-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: runstrat_tool-${{ github.sha }}
+  cancel-in-progress: true
 
 jobs:
   ensure-image:

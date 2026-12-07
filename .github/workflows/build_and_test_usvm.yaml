@@ -2,7 +2,6 @@ name: Build and test USVM submodule
 
 on:
   push:
-    branches: [main]
     paths:
       - 'GameServers/usvm'
   pull_request:
@@ -10,8 +9,8 @@ on:
       - 'GameServers/usvm'
 
 concurrency:
-  group: build_and_test_usvm-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: build_and_test_usvm-${{ github.sha }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:

@@ -2,7 +2,6 @@ name: Publish image to GHCR
 
 on:
   push:
-    branches: [main]
     paths:
       - ".github/docker/Dockerfile"
   pull_request:
@@ -10,8 +9,8 @@ on:
       - ".github/docker/Dockerfile"
 
 concurrency:
-  group: publish_image-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: publish_image-${{ github.sha }}
+  cancel-in-progress: true
 
 jobs:
   publish-image:
