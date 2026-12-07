@@ -4,7 +4,7 @@ on: [push, pull_request]
 
 concurrency:
   group: build_and_run-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # The full pipeline (Dockerfile hash, build, data generation, training with

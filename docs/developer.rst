@@ -379,20 +379,21 @@ path: a dropped ``pull_request`` event can no longer skip these workflows.
 Each uses a per-workflow concurrency group keyed by commit SHA — the
 pushed commit for ``push`` events, the PR's head commit for
 ``pull_request`` events, so the two legs of the same PR push share a
-group — with unconditional ``cancel-in-progress``. A PR push therefore
-collapses to a single run: the ``pull_request`` leg is triggered seconds
-after the ``push`` leg — while it is still in progress — and cancels it
-(``cancel-in-progress`` acts when the new run is triggered, not when it
-starts), so the surviving run is the ``pull_request`` leg, which tests
-the merge commit. A push to a branch without an open PR (including
-``main``) runs the ``push`` leg alone — that is the redundant trigger
-path: if the derived ``pull_request`` event is dropped, the ``push`` leg
-still runs the gates. Because the key is the commit SHA, a new push to a
-branch does not cancel the in-progress run of the older commit; the stale
-run completes and its check run is reported against the older head.
-Accepted edge case: two refs at the same SHA (for example a freshly
-stacked branch at its parent's tip) share a group and can cancel each
-other's run.
+group — with ``cancel-in-progress: false``, so the legs of the same group
+serialize instead of cancelling each other. A PR push therefore runs both
+legs to completion: the ``push`` leg first, then the ``pull_request``
+leg, which tests the merge commit. The doubled e2e load per PR push is
+the accepted cost: it keeps the PR status rollup green, because a
+cancelled check run counts as a failure in the rollup (the previous
+``cancel-in-progress: true`` dedupe turned every PR push red until the
+cancelled runs were re-run). A push to a branch without an open PR
+(including ``main``) runs the ``push`` leg alone — that is the redundant
+trigger path: if the derived ``pull_request`` event is dropped, the
+``push`` leg still runs the gates. Because the key is the commit SHA, a
+new push to a branch does not cancel the in-progress run of the older
+commit; the stale run completes and its check run is reported against the
+older head. Edge case: two refs at the same SHA (for example a freshly
+stacked branch at its parent's tip) share a group and serialize.
 
 **Dataset improvement continues from tuning.** In ``build_and_run.yaml`` the
 tuning run and the dataset-improvement run share one MLflow experiment. The
