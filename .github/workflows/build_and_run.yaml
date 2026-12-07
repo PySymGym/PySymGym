@@ -1,13 +1,10 @@
 name: Build SVM-s and maps + Run training
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+on: [push, pull_request]
 
 concurrency:
-  group: build_and_run-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: build_and_run-${{ github.sha }}
+  cancel-in-progress: true
 
 jobs:
   # The full pipeline (Dockerfile hash, build, data generation, training with

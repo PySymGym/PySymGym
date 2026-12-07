@@ -322,8 +322,10 @@ the exact commit, guaranteeing the action is loadable; the composite
 action's own checkout (with submodules) remains the authoritative one.
 
 **Image publishing.** ``publish_image.yaml`` runs on pushes **and** pull
-requests that touch ``.github/docker/Dockerfile``. The pull-request trigger
-is load-bearing: a PR that changes the Dockerfile must publish the image for
+requests that touch ``.github/docker/Dockerfile``. The push trigger fires
+on any branch: the manifest check below makes a duplicate trigger an
+idempotent no-op, so a feature-branch push is harmless. The pull-request
+trigger is load-bearing: a PR that changes the Dockerfile must publish the image for
 the new Dockerfile hash, or the build workflows — which compute the same
 hash from the same merge-commit checkout — cannot pull it and die with an
 opaque container-pull failure. The publish job first checks whether the
@@ -366,13 +368,21 @@ subcommands), called from the workflow step.
 **Triggers and concurrency.** The five self-hosted workflows
 (``build_and_run.yaml``, ``build_and_run_model_val.yaml``,
 ``runstrat_tool.yaml``, ``build_and_test_usvm.yaml``,
-``publish_image.yaml``) run only on pushes to ``main`` and on pull requests —
-feature-branch pushes do not trigger them, so a dependabot bump does not
-trigger the long pipelines twice (push and pull request) and stale runs do
-not queue up. Each uses a per-workflow concurrency group keyed by ref that
-cancels in-progress runs for pull requests only: a new push to the same
-branch supersedes the stale run, while a run started by a push to ``main`` is
-never cancelled.
+``publish_image.yaml``) run on pushes to any branch (the path-filtered ones
+only when their path changes) and on pull requests. The ``push`` leg is the
+primary git-layer event, while ``pull_request`` is derived from the
+head-ref change and can be dropped by GitHub — observed on PR #693, where a
+push to the PR head delivered the ``push`` event but not the
+``pull_request`` one, so the e2e pipelines never ran on that head. The
+any-branch ``push`` trigger makes the primary event a redundant trigger
+path: a dropped ``pull_request`` event can no longer skip these workflows.
+Each uses a per-workflow concurrency group keyed by commit SHA with
+unconditional ``cancel-in-progress``: the ``push`` and ``pull_request`` legs
+of the same commit share a group, so the double trigger dedupes to one run
+instead of doubling the load on the single self-hosted runner, and a newer
+run supersedes the stale one for all events, including pushes to ``main``.
+Accepted edge case: two refs at the same SHA (for example a freshly stacked
+branch at its parent's tip) share a group and can cancel each other's run.
 
 **Dataset improvement continues from tuning.** In ``build_and_run.yaml`` the
 tuning run and the dataset-improvement run share one MLflow experiment. The
