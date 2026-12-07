@@ -3,7 +3,7 @@ name: Build SVM-s and maps + Run training (model validation)
 on: [push, pull_request]
 
 concurrency:
-  group: build_and_run_model_val-${{ github.sha }}
+  group: build_and_run_model_val-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
 
 jobs:

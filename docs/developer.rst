@@ -376,13 +376,20 @@ push to the PR head delivered the ``push`` event but not the
 ``pull_request`` one, so the e2e pipelines never ran on that head. The
 any-branch ``push`` trigger makes the primary event a redundant trigger
 path: a dropped ``pull_request`` event can no longer skip these workflows.
-Each uses a per-workflow concurrency group keyed by commit SHA with
-unconditional ``cancel-in-progress``: the ``push`` and ``pull_request`` legs
-of the same commit share a group, so the double trigger dedupes to one run
-instead of doubling the load on the single self-hosted runner, and a newer
-run supersedes the stale one for all events, including pushes to ``main``.
-Accepted edge case: two refs at the same SHA (for example a freshly stacked
-branch at its parent's tip) share a group and can cancel each other's run.
+Each uses a per-workflow concurrency group keyed by commit SHA — the
+pushed commit for ``push`` events, the PR's head commit for
+``pull_request`` events, so the two legs of the same PR push share a
+group — with unconditional ``cancel-in-progress``. On the current
+single-slot self-hosted runner the two legs still both run, serialized:
+the second leg can only start after the first completes, and
+``cancel-in-progress`` only cancels in-progress runs. The doubled e2e load
+per PR push is the accepted cost of the redundant trigger path; if the
+runner pool ever grows, the shared group dedupes the double trigger (the
+second leg cancels the first). Because the key is the commit SHA, a new
+push to a branch does not cancel the in-progress run of the older commit.
+Accepted edge case: two refs at the same SHA (for example a freshly
+stacked branch at its parent's tip) share a group and can cancel each
+other's run.
 
 **Dataset improvement continues from tuning.** In ``build_and_run.yaml`` the
 tuning run and the dataset-improvement run share one MLflow experiment. The

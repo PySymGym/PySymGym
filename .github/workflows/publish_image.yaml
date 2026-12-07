@@ -9,7 +9,7 @@ on:
       - ".github/docker/Dockerfile"
 
 concurrency:
-  group: publish_image-${{ github.sha }}
+  group: publish_image-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
 
 jobs:
