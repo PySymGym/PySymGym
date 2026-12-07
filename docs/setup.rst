@@ -32,7 +32,7 @@ Toolchain
      - ``Makefile`` (``build_LogicNG``, ``build_jflex``; local development only — CI never builds the Java maps)
    * - Python
      - 3.14.x
-     - ``pyproject.toml`` (``>=3.14,<3.15``); CI runs 3.14.10
+     - ``pyproject.toml`` (``>=3.14,<3.15``); CI runs the latest 3.14.x
 
 Python version decision
 -----------------------
@@ -63,13 +63,18 @@ environment:
     uv python install 3.14
     uv sync
 
-The project pins the interpreter in ``.python-version`` (3.14.10);
-``uv sync`` creates ``.venv`` at the repository root and installs the
-locked dependencies from ``uv.lock`` (all dependency groups — test,
-lint, docs — by default). Unlike Poetry, uv never falls back to the
-distribution's default ``python3``: it uses the pinned interpreter,
-downloading it if absent, so the system Python version is irrelevant
-(the project supports 3.14.x only).
+The project pins the interpreter in ``.python-version`` (3.14 — minor
+only; the toolchain resolves the latest 3.14.x, so a runner-image
+rotation cannot strand an exact patch with no build for the new
+platform); ``uv sync`` creates ``.venv`` at the repository root and
+installs the locked dependencies from ``uv.lock`` (all dependency
+groups — test, lint, docs — by default). Unlike Poetry, uv never falls
+back to the distribution's default ``python3``: it uses the pinned
+interpreter, downloading it if absent, so the system Python version is
+irrelevant (the project supports 3.14.x only). ``requires-python`` is
+the single source of truth for the support range: ruff and ty derive
+their target version from it, and pyright follows the venv interpreter
+(it is always invoked via ``uv run``).
 
 Install the pre-commit hooks (they run the guard set — ruff, ty, the
 ``uv-lock`` sync, and the hygiene basics — on every ``git commit``; see
