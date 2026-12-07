@@ -32,7 +32,7 @@ Toolchain
      - ``Makefile`` (``build_LogicNG``, ``build_jflex``; local development only — CI never builds the Java maps)
    * - Python
      - 3.14.x
-     - ``pyproject.toml`` (``>=3.14,<3.15``); CI runs 3.14.4
+     - ``pyproject.toml`` (``>=3.14,<3.15``); CI runs 3.14.10
 
 Python version decision
 -----------------------
@@ -63,7 +63,7 @@ environment:
     uv python install 3.14
     uv sync
 
-The project pins the interpreter in ``.python-version`` (3.14.4);
+The project pins the interpreter in ``.python-version`` (3.14.10);
 ``uv sync`` creates ``.venv`` at the repository root and installs the
 locked dependencies from ``uv.lock`` (all dependency groups — test,
 lint, docs — by default). Unlike Poetry, uv never falls back to the
