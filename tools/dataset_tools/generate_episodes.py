@@ -47,9 +47,8 @@ def create_episode(base_episode, method, step, strategy):
 
 
 def generate_episodes(dataset_path):
-    # schema is added by @dataclass_json at runtime (invisible statically).
     with open(dataset_path, "r") as f:
-        dataset = GameMap.schema().loads(f.read(), many=True)  # type: ignore[reportAttributeAccessIssue, ty:unresolved-attribute]
+        dataset = GameMap.schema().loads(f.read(), many=True)
 
     methods_dict = defaultdict(list)
     for episode in dataset:
@@ -82,7 +81,7 @@ def generate_episodes(dataset_path):
 
     atomic_write_text(
         dataset_path,
-        GameMap.schema().dumps(dataset, many=True, indent=4),  # type: ignore[reportAttributeAccessIssue, ty:unresolved-attribute]
+        GameMap.schema().dumps(dataset, many=True, indent=4),
     )
 
 

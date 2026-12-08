@@ -298,8 +298,7 @@ class TrainingDataset(MaintenanceMixin, Dataset):
         f = open(os.path.join(raw_map_path, raw_step_id + GAMESTATESUFFIX))
         data = json.load(f)
         f.close()
-        # from_dict is added by @dataclass_json at runtime (invisible statically).
-        graph, state_map = convert_input_to_tensor(GameState.from_dict(data))  # type: ignore[reportAttributeAccessIssue, ty:unresolved-attribute]
+        graph, state_map = convert_input_to_tensor(GameState.from_dict(data))
         # Degenerate steps (#619) are skipped before get_states_distribution:
         # with an empty state_map the moved-state lookup would KeyError.
         # Zero-path-condition graphs are not degenerate and are saved as usual.

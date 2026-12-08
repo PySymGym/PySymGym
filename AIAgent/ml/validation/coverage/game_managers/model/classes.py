@@ -5,7 +5,7 @@ from typing import Optional, Union
 
 from common.classes import GameFailed, GameResult
 from common.game import GameState
-from dataclasses_json import dataclass_json
+from dataclasses_json import DataClassJsonMixin, dataclass_json
 from torch_geometric.data.hetero_data import HeteroData
 
 
@@ -36,6 +36,6 @@ class ModelGameMapInfo:
 
 @dataclass_json
 @dataclass(slots=True)
-class ModelGameStep:
+class ModelGameStep(DataClassJsonMixin):
     GameState: GameState
     Output: list[list[float]]

@@ -123,8 +123,7 @@ MODEL_INPUTS: tuple[ModelInput, ...] = (
 
 
 def load_gamestate(f: t.TextIO) -> GameState:
-    # from_dict is added by @dataclass_json at runtime (invisible statically).
-    return GameState.from_dict(json.load(f))  # type: ignore[reportAttributeAccessIssue, ty:unresolved-attribute]
+    return GameState.from_dict(json.load(f))
 
 
 def create_model_input(

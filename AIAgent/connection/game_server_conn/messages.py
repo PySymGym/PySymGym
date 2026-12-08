@@ -7,9 +7,9 @@ from typing import Final, Optional, TypeVar
 from common.game import GameMap, GameState, Reward
 from connection.errors_connection import ProtocolVersionMismatchError
 from connection.game_server_conn.unsafe_json import BareObject, obj_from_dict
-from dataclasses_json import config, dataclass_json
+from dataclasses_json import DataClassJsonMixin, config, dataclass_json
 
-_T = TypeVar("_T")
+_T = TypeVar("_T", bound=DataClassJsonMixin)
 
 #: The protocol version the agent speaks. Version 1 is the historical
 #: format without the ``Version`` field (what the V# and usvm servers
@@ -60,7 +60,7 @@ class ClientMessageType(str, Enum):
 
 @dataclass_json
 @dataclass(slots=True)
-class ClientMessageBody:
+class ClientMessageBody(DataClassJsonMixin):
     def type(self) -> ClientMessageType:
         # The base body is never instantiated directly (only the
         # Start/Step subclasses, which override this); the concrete
@@ -70,7 +70,7 @@ class ClientMessageBody:
 
 @dataclass_json
 @dataclass(slots=True)
-class StartMessageBody(ClientMessageBody):
+class StartMessageBody(ClientMessageBody, DataClassJsonMixin):
     # The wire body of the ``start`` message. Mirrors
     # :class:`common.game.GameMap` field-for-field (same names, same
     # order); the sync test in ``test_messages.py`` keeps the two in
@@ -101,7 +101,7 @@ class StartMessageBody(ClientMessageBody):
 
 @dataclass_json
 @dataclass(slots=True)
-class StepMessageBody(ClientMessageBody):
+class StepMessageBody(ClientMessageBody, DataClassJsonMixin):
     StateId: int
     PredictedStateUsefulness: float
 
@@ -111,7 +111,7 @@ class StepMessageBody(ClientMessageBody):
 
 @dataclass_json
 @dataclass(slots=True)
-class ClientMessage:
+class ClientMessage(DataClassJsonMixin):
     MessageType: str = field(init=False)
     MessageBody: ClientMessageBody = field(
         metadata=config(
@@ -135,7 +135,7 @@ class ServerMessageType(str, Enum):
 
 @dataclass_json
 @dataclass(slots=True)
-class ServerMessage:
+class ServerMessage(DataClassJsonMixin):
     MessageType: ServerMessageType
 
     class DeserializationException(Exception):
@@ -158,9 +158,7 @@ class ServerMessage:
             return obj_from_dict(envelope)
 
         try:
-            # from_dict is added by @dataclass_json at runtime (invisible
-            # statically); every registered message body carries it.
-            return expected.from_dict(envelope)  # type: ignore[reportAttributeAccessIssue, ty:unresolved-attribute]
+            return expected.from_dict(envelope)
         except Exception as e:
             err_to_display = f"{type(e)} - {e}: tried to decode {expected}, got unmatched structure, registered to app.log under [ERROR] tag"
             error = f"{type(e)} - {e}: tried to decode {expected}, got raw data: {json.dumps(envelope, indent=2)}"
@@ -175,7 +173,7 @@ class GameStateServerMessage(ServerMessage):
 
 @dataclass_json
 @dataclass(slots=True)
-class IncorrectPredictedStateIdBody:
+class IncorrectPredictedStateIdBody(DataClassJsonMixin):
     StateId: int
 
 

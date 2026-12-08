@@ -111,8 +111,7 @@ async def dequeue_instance(request):
         # leased: the broker does not own that server.
         if server_info.pid is not None:
             ISSUED[server_info.pid] = (server_info, time.monotonic())
-        # to_dict is added by @dataclass_json at runtime (invisible statically).
-        return web.json_response(server_info.to_dict())  # type: ignore[reportAttributeAccessIssue, ty:unresolved-attribute]
+        return web.json_response(server_info.to_dict())
     except Empty:
         logging.error("Couldn't dequeue instance, the queue is not replenishing")
         raise
@@ -126,8 +125,7 @@ async def dequeue_instance(request):
 @routes.post("/post_ws")
 async def enqueue_instance(request):
     returned_instance_info_raw = await request.read()
-    # from_json is added by @dataclass_json at runtime (invisible statically).
-    returned_instance_info = ServerInstanceInfo.from_json(  # type: ignore[reportAttributeAccessIssue, ty:unresolved-attribute]
+    returned_instance_info = ServerInstanceInfo.from_json(
         returned_instance_info_raw.decode("utf-8")
     )
     logging.info(f"got {returned_instance_info} from client")

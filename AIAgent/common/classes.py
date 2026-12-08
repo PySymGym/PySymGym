@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from dataclasses_json import dataclass_json
+from dataclasses_json import DataClassJsonMixin, dataclass_json
 from typing import Optional, Union
 
 from common.game import GameMap2SVM
@@ -7,7 +7,7 @@ from common.game import GameMap2SVM
 
 @dataclass_json
 @dataclass
-class GameResult:
+class GameResult(DataClassJsonMixin):
     steps_count: int
     tests_count: int
     errors_count: int
@@ -34,6 +34,6 @@ class GameFailed:
 
 @dataclass_json
 @dataclass
-class Map2Result:
+class Map2Result(DataClassJsonMixin):
     map: GameMap2SVM
     game_result: Union[GameResult, GameFailed]
