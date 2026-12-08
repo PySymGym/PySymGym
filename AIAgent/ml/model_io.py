@@ -1,6 +1,5 @@
 from datetime import datetime
 from pathlib import Path
-from typing import Any
 
 import torch
 from torch_geometric.data.storage import BaseStorage, EdgeStorage, NodeStorage
@@ -25,7 +24,7 @@ def save_state_dict(model: torch.nn.Module, save_path: Path, with_name: str) -> 
 STORAGE_SAFE_GLOBALS = (BaseStorage, NodeStorage, EdgeStorage)
 
 
-def safe_torch_load(path: str | Path, map_location: torch.device | str) -> Any:
+def safe_torch_load[T](path: str | Path, map_location: torch.device | str) -> T:  # type: ignore[reportInvalidTypeVarUse]
     """``torch.load`` with the project's storage-class allow-list.
 
     The ``safe_globals`` context allows exactly ``STORAGE_SAFE_GLOBALS`` for
