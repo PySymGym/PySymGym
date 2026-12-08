@@ -35,7 +35,7 @@ jobs:
         id: hash
         run: |
           HASH=$(sha1sum .github/docker/Dockerfile | cut -d ' ' -f 1)
-          echo "hash=$HASH" >> $GITHUB_OUTPUT
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
 
       - name: Install deps
         run: |
