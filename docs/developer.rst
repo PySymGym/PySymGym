@@ -237,6 +237,19 @@ and text config/docs (the exact scope is the ``exclude`` in the config). The
 Python hooks run through the locked environment (``uv run``), so the hook
 versions are the ``uv.lock`` versions — the same binaries CI runs.
 
+CI workflow files are linted with `actionlint
+<https://github.com/rhysd/actionlint>`_ (workflow syntax, ``${{ }}``
+expressions, and the ``with:`` inputs of every referenced action):
+
+.. code-block:: console
+
+    actionlint
+
+With no argument it checks every workflow file in the repository.
+actionlint ships no GitHub Action of its own, so the CI job downloads the
+pinned release binary; the version is pinned in the ``actionlint`` job of
+``.github/workflows/python_linting.yaml``.
+
 Docs build
 ----------
 
