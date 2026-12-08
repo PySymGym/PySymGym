@@ -18,9 +18,9 @@ import os
 import os.path as osp
 import random
 from collections import defaultdict
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import torch
 import tqdm
@@ -77,7 +77,7 @@ class TrainingDataset(MaintenanceMixin, Dataset):
         raw_dir: Path,
         processed_dir: Path,
         train_percentage: float,
-        threshold_steps_number: Optional[int] = None,
+        threshold_steps_number: int | None = None,
         load_to_cpu: bool = False,
         threshold_coverage: int = 100,
         similar_steps_save_prob=0,
@@ -107,7 +107,7 @@ class TrainingDataset(MaintenanceMixin, Dataset):
         self.__indices = list(self.train_dataset_indices.indices)
         super().__init__()
 
-    def _split_dataset(self) -> Tuple[Subset, Subset]:
+    def _split_dataset(self) -> tuple[Subset, Subset]:
         full_dataset_len = len(self.processed_paths)
         train_dataset_len = round(full_dataset_len * self.train_percentage)
         # torch's random_split only needs len() and integer indexing at
@@ -160,7 +160,7 @@ class TrainingDataset(MaintenanceMixin, Dataset):
     def processed_dir(self) -> Path:  # type: ignore[reportIncompatibleVariableOverride, reportIncompatibleMethodOverride, ty:invalid-property-type-override]
         return self._processed_dir
 
-    def _get_processed_paths(self) -> List[str]:
+    def _get_processed_paths(self) -> list[str]:
         all_files = []
         # Sorted enumeration: listdir/glob order changes when the directory is
         # recreated, which would silently re-shuffle the seeded train/test split.
@@ -208,13 +208,13 @@ class TrainingDataset(MaintenanceMixin, Dataset):
             self._flattened_loaded_steps = flatten_dict(self._loaded_to_cpu)
 
     @property
-    def processed_paths(self) -> List[str]:
+    def processed_paths(self) -> list[str]:
         return self._processed_paths
 
     def len(self):
         return len(self.__indices)
 
-    def _get_results(self) -> Dict[str, Result]:
+    def _get_results(self) -> dict[str, Result]:
         results = dict()
         for map_name in sorted(os.listdir(self.processed_dir)):
             path_to_map_steps = Path(
@@ -240,7 +240,7 @@ class TrainingDataset(MaintenanceMixin, Dataset):
                 errors_number=result[3],
             )
 
-        def get_step_raw_ids(map_name: str) -> List[str]:
+        def get_step_raw_ids(map_name: str) -> list[str]:
             file_names = os.listdir(os.path.join(self.raw_dir, map_name))
             step_ids = list(
                 set(map(lambda file_name: file_name.split("_")[0], file_names))
@@ -339,5 +339,5 @@ class TrainingDataset(MaintenanceMixin, Dataset):
         return steps
 
 
-def flatten_dict(dict_to_flatten: Dict) -> List[Any]:
+def flatten_dict[T](dict_to_flatten: dict[str, list[T]]) -> list[T]:
     return sum(dict_to_flatten.values(), [])
