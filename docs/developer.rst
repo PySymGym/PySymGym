@@ -19,7 +19,11 @@ When the key is unset the integration branch is ``main``. Each task is
 developed on its own feature branch created from the integration branch; never
 commit directly to the integration branch. Integration always uses rebase and
 merge (fast-forward) so history stays linear and the per-subtask commit
-structure is preserved. There are two modes:
+structure is preserved. Pull requests to ``main`` are merged with *rebase and
+merge* — never squash and never a merge commit: squash would collapse the
+per-subtask commits the message format and the ``Closes #N`` closing lines
+are built around, and a merge commit would break linearity. There are two
+modes:
 
 - **Direct mode** (integration branch is ``main``): each task is integrated by
   a pull request targeting ``main``.
