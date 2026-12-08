@@ -6,26 +6,28 @@ class GameInterruptedError(Exception, ABC):
 
     @property
     @abstractmethod
-    def desc(self):
-        pass
+    def desc(self) -> str: ...
 
 
-# The concrete errors intentionally shadow the abstract `desc` property
-# with a class attribute (the pattern test_errors_connection.py pins);
-# pyright models the property-vs-variable override as incompatible.
 class ProcessStoppedError(GameInterruptedError):
     """SVM's process unexpectedly stopped"""
 
-    desc = "SVM's process unexpectedly stopped"  # type: ignore[reportIncompatibleMethodOverride, reportAssignmentType]
+    @property
+    def desc(self) -> str:
+        return "SVM's process unexpectedly stopped"
 
 
 class ConnectionLostError(GameInterruptedError):
     """Connection to SVM was lost"""
 
-    desc = "Connection to SVM was lost"  # type: ignore[reportIncompatibleMethodOverride, reportAssignmentType]
+    @property
+    def desc(self) -> str:
+        return "Connection to SVM was lost"
 
 
 class ProtocolVersionMismatchError(GameInterruptedError):
     """The game server speaks a protocol version the client does not"""
 
-    desc = "the game server speaks an incompatible protocol version"  # type: ignore[reportIncompatibleMethodOverride, reportAssignmentType]
+    @property
+    def desc(self) -> str:
+        return "the game server speaks an incompatible protocol version"
