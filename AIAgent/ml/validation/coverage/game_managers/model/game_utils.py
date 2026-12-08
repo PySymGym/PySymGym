@@ -24,7 +24,7 @@ def get_steps_from_svm(
     proc.wait()
     with open(steps, "r") as f:
         steps_serialized = f.read()
-    steps = ModelGameStep.schema().loads(steps_serialized, many=True)  # type: ignore
+    steps = ModelGameStep.schema().loads(steps_serialized, many=True)
     return steps
 
 

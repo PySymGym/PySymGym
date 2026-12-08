@@ -215,6 +215,11 @@ Their configuration (scope, exclusions, the extra import paths) lives in
 ``pyproject.toml`` (``[tool.ty]`` and ``[tool.pyright]``). CI runs them in
 the ``typecheck`` job of ``.github/workflows/python_linting.yaml``.
 
+A ``@dataclass_json`` class inherits ``DataClassJsonMixin`` so the methods the
+decorator assigns at runtime (``.from_dict``, ``.to_dict``, ``.to_json``,
+``.from_json``, ``.schema``) are visible to the checkers; dropping the base
+reintroduces a ``# type: ignore`` at every call site.
+
 The pre-commit hooks run the same guard set on every commit (ruff check
 and format, ``ty check``, the ``uv-lock`` hook that keeps ``uv.lock`` in
 sync with ``pyproject.toml``, and the hygiene basics); install them per

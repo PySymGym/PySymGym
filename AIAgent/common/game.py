@@ -2,14 +2,14 @@ from typing import TypeAlias
 from dataclasses import dataclass
 
 from common.validation_coverage.svm_info import SVMInfo
-from dataclasses_json import dataclass_json
+from dataclasses_json import DataClassJsonMixin, dataclass_json
 
 PathConditionVertexId: TypeAlias = int
 
 
 @dataclass_json
 @dataclass(slots=True)
-class StateHistoryElem:
+class StateHistoryElem(DataClassJsonMixin):
     GraphVertexId: int
     NumOfVisits: int
     StepWhenVisitedLastTime: int
@@ -17,7 +17,7 @@ class StateHistoryElem:
 
 @dataclass_json
 @dataclass(slots=True)
-class PathConditionVertex:
+class PathConditionVertex(DataClassJsonMixin):
     Id: int
     Type: int
     Children: list[int]
@@ -25,7 +25,7 @@ class PathConditionVertex:
 
 @dataclass_json
 @dataclass(slots=True)
-class State:
+class State(DataClassJsonMixin):
     Id: int
     Position: int
     PathCondition: list[PathConditionVertexId]
@@ -43,7 +43,7 @@ class State:
 
 @dataclass_json
 @dataclass(slots=True)
-class GameMapVertex:
+class GameMapVertex(DataClassJsonMixin):
     Id: int
     InCoverageZone: bool
     BasicBlockSize: int
@@ -57,13 +57,13 @@ class GameMapVertex:
 
 @dataclass_json
 @dataclass(slots=True)
-class GameEdgeLabel:
+class GameEdgeLabel(DataClassJsonMixin):
     Token: int
 
 
 @dataclass_json
 @dataclass(slots=True)
-class GameMapEdge:
+class GameMapEdge(DataClassJsonMixin):
     VertexFrom: int
     VertexTo: int
     Label: GameEdgeLabel
@@ -71,7 +71,7 @@ class GameMapEdge:
 
 @dataclass_json
 @dataclass(slots=True)
-class GameState:
+class GameState(DataClassJsonMixin):
     GraphVertices: list[GameMapVertex]
     States: list[State]
     PathConditionVertices: list[PathConditionVertex]
@@ -80,7 +80,7 @@ class GameState:
 
 @dataclass_json
 @dataclass(slots=True)
-class GameMap:
+class GameMap(DataClassJsonMixin):
     StepsToPlay: int
     StepsToStart: int
     AssemblyFullName: str
@@ -97,13 +97,13 @@ class GameMap2SVM:
 
 @dataclass_json
 @dataclass(slots=True)
-class MoveReward:
+class MoveReward(DataClassJsonMixin):
     ForCoverage: int
     ForVisitedInstructions: int
 
 
 @dataclass_json
 @dataclass(slots=True)
-class Reward:
+class Reward(DataClassJsonMixin):
     ForMove: MoveReward
     MaxPossibleReward: int
