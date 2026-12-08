@@ -19,7 +19,11 @@ When the key is unset the integration branch is ``main``. Each task is
 developed on its own feature branch created from the integration branch; never
 commit directly to the integration branch. Integration always uses rebase and
 merge (fast-forward) so history stays linear and the per-subtask commit
-structure is preserved. There are two modes:
+structure is preserved. Pull requests to ``main`` are merged with *rebase and
+merge* — never squash and never a merge commit: squash would collapse the
+per-subtask commits the message format and the ``Closes #N`` closing lines
+are built around, and a merge commit would break linearity. There are two
+modes:
 
 - **Direct mode** (integration branch is ``main``): each task is integrated by
   a pull request targeting ``main``.
@@ -215,6 +219,11 @@ Their configuration (scope, exclusions, the extra import paths) lives in
 ``pyproject.toml`` (``[tool.ty]`` and ``[tool.pyright]``). CI runs them in
 the ``typecheck`` job of ``.github/workflows/python_linting.yaml``.
 
+A ``@dataclass_json`` class inherits ``DataClassJsonMixin`` so the methods the
+decorator assigns at runtime (``.from_dict``, ``.to_dict``, ``.to_json``,
+``.from_json``, ``.schema``) are visible to the checkers; dropping the base
+reintroduces a ``# type: ignore`` at every call site.
+
 The pre-commit hooks run the same guard set on every commit (ruff check
 and format, ``ty check``, the ``uv-lock`` hook that keeps ``uv.lock`` in
 sync with ``pyproject.toml``, and the hygiene basics); install them per
@@ -231,6 +240,19 @@ all non-Python source files are excluded, so they only touch Python sources
 and text config/docs (the exact scope is the ``exclude`` in the config). The
 Python hooks run through the locked environment (``uv run``), so the hook
 versions are the ``uv.lock`` versions — the same binaries CI runs.
+
+CI workflow files are linted with `actionlint
+<https://github.com/rhysd/actionlint>`_ (workflow syntax, ``${{ }}``
+expressions, and the ``with:`` inputs of every referenced action):
+
+.. code-block:: console
+
+    actionlint
+
+With no argument it checks every workflow file in the repository.
+actionlint ships no GitHub Action of its own, so the CI job downloads the
+pinned release binary; the version is pinned in the ``actionlint`` job of
+``.github/workflows/python_linting.yaml``.
 
 Docs build
 ----------

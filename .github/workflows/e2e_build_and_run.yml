@@ -35,7 +35,7 @@ jobs:
         id: hash
         run: |
           HASH=$(sha1sum .github/docker/Dockerfile | cut -d ' ' -f 1)
-          echo "hash=$HASH" >> $GITHUB_OUTPUT
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
 
       - name: Wait for the image to be published
         env:
@@ -78,6 +78,9 @@ jobs:
           # falls back to CPU at runtime.
           echo "docker client: $(docker version --format '{{.Client.Version}}' 2>&1)"
           for flag in "--gpus all" "--runtime nvidia"; do
+              # $flag holds a multi-word docker flag ("--gpus all"); the word
+              # splitting is intentional, quoting it would pass one argument.
+              # shellcheck disable=SC2086
               if err=$(docker run --rm $flag ubuntu:24.04 test -e /dev/nvidia0 2>&1); then
                   echo "options=$flag" >> "$GITHUB_OUTPUT"
                   exit 0
@@ -151,8 +154,8 @@ jobs:
           # Pin the seed — same value as the training seed — for reproducibility.
           dotnet VSharp.ML.GameServer.Runner.dll \
             --mode generator \
-            --datasetbasepath ${GITHUB_WORKSPACE}/maps/DotNet/Maps/Root/bin/Release/net8.0 \
-            --datasetdescription ${GITHUB_WORKSPACE}/workflow/dataset_for_tests_net.json \
+            --datasetbasepath "${GITHUB_WORKSPACE}/maps/DotNet/Maps/Root/bin/Release/net8.0" \
+            --datasetdescription "${GITHUB_WORKSPACE}/workflow/dataset_for_tests_net.json" \
             --stepstoserialize 200 \
             --randomseed 99
 

@@ -59,3 +59,20 @@ jobs:
 
       - name: Run pyright
         run: uv run --no-sync pyright
+
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check workflow files
+        # actionlint ships no GitHub Action of its own: the official recipe
+        # downloads the pinned release binary. The pin is not an action
+        # reference, so dependabot does not track it — bump it manually.
+        # shellcheck is preinstalled on ubuntu runners, so the shell
+        # integration checks the run: scripts.
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
+        shell: bash
